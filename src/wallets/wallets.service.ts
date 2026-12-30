@@ -13,7 +13,6 @@ export class WalletsService {
   private readonly wallets = new Map<string, Wallet>();
 
   create(owner: string) {
-    if(!owner) throw new BadRequestException("Owner for wallet is required!");
     const newWallet = {
       id: randomUUID(),
       owner,

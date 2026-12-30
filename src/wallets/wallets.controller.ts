@@ -1,12 +1,14 @@
 import { Body, Controller, Post, Get, Param } from '@nestjs/common';
-import { type Wallet, WalletsService } from './wallets.service.js';
+import { WalletsService } from './wallets.service.js';
+import type CreateWalletDto from './create-wallet.dto.js';
+import { createWalletSchema } from './create-wallet.dto.js';
 
 @Controller('wallets')
 export class WalletsController {
   constructor (private readonly walletsService: WalletsService) {}
 
   @Post()
-  createWallet(@Body() body: Wallet) {
+  createWallet(@Body({ schema: createWalletSchema }) body: CreateWalletDto) {
     return this.walletsService.create(body.owner);
   }
 
