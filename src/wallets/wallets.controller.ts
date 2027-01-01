@@ -1,4 +1,4 @@
-import { Body, Controller, Post, Get, Param, ParseUUIDPipe } from '@nestjs/common';
+import { Body, Controller, Post, Get, Param } from '@nestjs/common';
 import { WalletsService } from './wallets.service.js';
 import type CreateWalletDto from './create-wallet.dto.js';
 import { createWalletSchema } from './create-wallet.dto.js';
@@ -13,7 +13,7 @@ export class WalletsController {
   }
 
   @Get('/:id')
-  getWallet(@Param("id", ParseUUIDPipe) id: string) {
+  getWallet(@Param("id") id: string) {
     return this.walletsService.findOne(id);
   }
 }
