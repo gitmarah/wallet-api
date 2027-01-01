@@ -1,0 +1,40 @@
+name: CI
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:19
+        env:
+          POSTGRES_USER: wallet
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: wallet_test
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U wallet"
+          --health-interval 5s
+          --health-retries 10
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5433
+      DB_USER: wallet
+      DB_PASSWORD: ci-only
+      PGPASSWORD: ci-only
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: TODO   npm ci
+      - run: TODO   oxlint --type-aware src/ test/
+      - run: TODO   nest build
+      - run: TODO   vitest run
+      - name: Create the tables
+        run: |
+          for f in db/*.sql; do
+            psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -p 5433 -U wallet -d wallet_test -f "$f"
+          done
+      - run: TODO   vitest run --config ./vitest.config.e2e.ts

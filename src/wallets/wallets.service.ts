@@ -1,5 +1,7 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
+import { Pool } from 'pg';
+import { toWalletResponse } from './utils.js';
 
 export interface Wallet {
   id: string;
@@ -10,22 +12,17 @@ export interface Wallet {
 
 @Injectable()
 export class WalletsService {
-  private readonly wallets = new Map<string, Wallet>();
+  constructor(private readonly pool: Pool) {}
 
-  create(owner: string) {
-    const newWallet = {
-      id: randomUUID(),
-      owner,
-      balance: 0,
-      createdAt: new Date(),
-    }
-    this.wallets.set(newWallet.id, newWallet);
-    return newWallet;
+  async create(owner: string) {
+    const result = await this.pool.query("INSERT INTO wallets (id, owner) VALUES ($1, $2) RETURNING *", [randomUUID(), owner]);
+    if(!result.rows[0]) throw new InternalServerErrorException("Unable to create wallet!");
+    return toWalletResponse(result.rows[0]);
   }
 
-  findOne(id: string) {
-    const foundWallet = this.wallets.get(id);
-    if(!foundWallet) throw new NotFoundException("Wallet not found!");
-    return foundWallet;
+  async findOne(id: string) {
+    const result = await this.pool.query("SELECT * FROM wallets WHERE id = $1", [id]);
+    if(!result.rows[0]) throw new NotFoundException("Wallet not found!");
+    return toWalletResponse(result.rows[0]);
   }
 }
