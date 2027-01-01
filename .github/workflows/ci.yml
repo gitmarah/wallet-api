@@ -29,12 +29,12 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
-      - run: oxlint --type-aware src/ test/
-      - run: nest build
-      - run: vitest run
+      - run: npm run lint
+      - run: npm run build
+      - run: npm test
       - name: Create the tables
         run: |
           for f in db/*.sql; do
             psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -p 5433 -U wallet -d wallet_test -f "$f"
           done
-      - run: vitest run --config ./vitest.config.e2e.ts
+      - run: npm run test:e2e
